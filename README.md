@@ -65,7 +65,15 @@ input{
     </div>
     <p>المسافة: <span id="distance">300</span> نقطة</p>
   </div>
-  <button class="orange" type="button"
+  <details style="grid-column:1/-1">
+  <summary class="orange"
+    style="padding:14px;border-radius:8px;cursor:pointer">
+    ⚙ الإعدادات
+  </summary>
+  <p>عدد BUY: 34</p>
+  <p>عدد SELL: 34</p>
+  <p>المسافة: 300 نقطة</p>
+</details>
     onclick="showSettings()">⚙ الإعدادات</button>
 </section>
 
