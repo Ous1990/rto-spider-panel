@@ -1,132 +1,114 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RTO SPIDER WEB EA</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- padding:15px;
- background:#050505;
- color:white;
- font-family:Arial,sans-serif;
-}
-.panel{
- max-width:600px;
- margin:auto;
- background:#101010;
- border:1px solid #333;
- border-radius:15px;
- padding:16px;
-}
-h2{text-align:center;color:#00e5ff}
-.status{
- text-align:center;
- color:#00ff75;
- padding:12px;
- background:#17251d;
- border-radius:9px;
- margin:15px 0;
-}
-.grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
-}
-.item{
- background:#202020;
- padding:14px 8px;
- border-radius:9px;
- text-align:center;
- border:1px solid #383838;
-}
-.value{
- display:block;
- font-size:22px;
- font-weight:bold;
- margin-top:9px;
- color:#00e5ff;
-}
-.buttons{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
- margin-top:18px;
-}
-button{
- border:0;
- border-radius:8px;
- padding:14px 5px;
- color:white;
- font-weight:bold;
- font-size:14px;
-}
+body{margin:0;padding:15px;background:#050505;color:white;font-family:Arial,sans-serif}
+.panel{max-width:600px;margin:auto;background:#101010;border:1px solid #333;border-radius:15px;padding:16px}
+h2,h3{text-align:center;color:#00e5ff}
+.status{text-align:center;color:#00ff75;background:#17251d;padding:12px;border-radius:9px;margin:15px 0}
+.grid,.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:#202020;border:1px solid #383838;border-radius:9px;padding:14px 8px;text-align:center}
+.value{display:block;font-size:22px;font-weight:bold;margin-top:9px;color:#00e5ff}
+button{border:0;border-radius:8px;padding:14px 5px;color:white;font-weight:bold;font-size:14px;cursor:pointer}
 .blue{background:#0878db}
 .green{background:#079b54}
 .red{background:#c62828}
 .orange{background:#e58a00}
 .purple{background:#7139c6}
-footer{
- text-align:center;
- color:#888;
- font-size:12px;
- margin-top:20px;
-}
+.gray{background:#41495a}
+label{display:block;margin:14px 0}
+input{width:100%;padding:10px;margin-top:6px;background:#202020;color:white;border:1px solid #555;border-radius:8px}
+footer{text-align:center;color:#888;font-size:12px;margin-top:20px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="panel">
-
-<h2>🕷 RTO SPIDER WEB EA</h2>
-<div class="status">● RUNNING - DEMO</div>
-
-<div class="grid">
-<div class="item">رصيد الحساب
-<span class="value">$0.00</span></div>
-
-<div class="item">صافي الربح
-<span class="value">$0.00</span></div>
-
-<div class="item">صفقات BUY
-<span class="value">00</span></div>
-
-<div class="item">صفقات SELL
-<span class="value">00</span></div>
-
-<div class="item">اللوت الإجمالي
-<span class="value">0.00</span></div>
-
-<div class="item">الأوامر المعلقة
-<span class="value">00</span></div>
-
-<div class="item">ربح اليوم
-<span class="value">$0.00</span></div>
-
-<div class="item">ربح الأسبوع
-<span class="value">$0.00</span></div>
-</div>
-
-<h3 style="color:#00e5ff;text-align:center">
-لوحة التحكم
-</h3>
-
+<main class="panel">
+<h2>🕷️ RTO SPIDER WEB EA</h2>
+<section id="home">
+<div class="status" id="status">● RUNNING - DEMO</div>
+<div class="grid" id="stats"></div>
+<h3>لوحة التحكم</h3>
 <div class="buttons">
-<button class="green">▶ تشغيل</button>
-<button class="red">■ إيقاف</button>
-<button class="blue">📊 الصفقات</button>
-<button class="orange">⚙ الإعدادات</button>
-<button class="purple">📈 الإحصائيات</button>
-<button class="blue">🔄 تحديث</button>
+<button class="green" onclick="statusText('RUNNING')">▶ تشغيل</button>
+<button class="red" onclick="statusText('STOPPED')">■ إيقاف</button>
+<button class="blue" onclick="showPage('trades')">📊 الصفقات</button>
+<button class="orange" onclick="showPage('settings')">⚙ الإعدادات</button>
+<button class="purple" onclick="showPage('reports')">📈 الإحصائيات</button>
+<button class="blue" onclick="location.reload()">🔄 تحديث</button>
 </div>
-
-<footer>
-RTO SPIDER WEB EA<br>
-CONTROL PANEL - VERSION 1.0
-</footer>
-
-</div>
+</section>
+<section id="settings" hidden>
+<h3>⚙ الإعدادات</h3>
+<form id="config">
+<label>هدف الربح الجماعي بالدولار
+<input name="target" type="number" min="1" value="100" required></label>
+<label>عدد مستويات BUY
+<input name="buy" type="number" min="1" value="34" required></label>
+<label>عدد مستويات SELL
+<input name="sell" type="number" min="1" value="34" required></label>
+<label>نسبة تأمين الربح %
+<input name="protect" type="number" min="1" max="100" value="80" required></label>
+<button class="green" type="submit">حفظ الإعدادات</button>
+</form>
+<p id="saved"></p>
+<button class="gray" onclick="showPage('home')">العودة للرئيسية</button>
+</section>
+<section id="trades" hidden>
+<h3>الصفقات</h3>
+<p>لا توجد صفقات في الوضع التجريبي.</p>
+<button class="gray" onclick="showPage('home')">العودة للرئيسية</button>
+</section>
+<section id="reports" hidden>
+<h3>الإحصائيات</h3>
+<p>ربح اليوم: $0.00</p>
+<p>ربح الأسبوع: $0.00</p>
+<button class="gray" onclick="showPage('home')">العودة للرئيسية</button>
+</section>
+<footer>RTO SPIDER WEB EA<br>CONTROL PANEL - DEMO</footer>
+</main>
+<script>
+const pages=['home','settings','trades','reports'];
+function showPage(id){
+ pages.forEach(p=>document.getElementById(p).hidden=p!==id);
+ window.scrollTo(0,0);
+}
+function statusText(s){
+ const el=document.getElementById('status');
+ el.textContent='● '+s+' - DEMO';
+ el.style.color=s==='RUNNING'?'#00ff75':'#ff6666';
+}
+const items=[
+ ['رصيد الحساب','$0.00'],['صافي الربح','$0.00'],
+ ['صفقات BUY','00'],['صفقات SELL','00'],
+ ['اللوت الإجمالي','0.00'],['الأوامر المعلقة','00'],
+ ['ربح اليوم','$0.00'],['ربح الأسبوع','$0.00']
+];
+document.getElementById('stats').innerHTML=items.map(
+ ([label,value])=>'<div class="item">'+label+
+ '<span class="value">'+value+'</span></div>'
+).join('');
+const form=document.getElementById('config');
+try{
+ const data=JSON.parse(localStorage.getItem('rto-settings')||'{}');
+ for(const [k,v] of Object.entries(data)){
+  if(form.elements.namedItem(k))form.elements.namedItem(k).value=v;
+ }
+}catch(e){}
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ try{
+  localStorage.setItem('rto-settings',
+   JSON.stringify(Object.fromEntries(new FormData(form))));
+  document.getElementById('saved').textContent='تم حفظ الإعدادات على هذا المتصفح.';
+ }catch(err){
+  document.getElementById('saved').textContent='تعذر الحفظ في المتصفح.';
+ }
+});
+</script>
 </body>
 </html>
