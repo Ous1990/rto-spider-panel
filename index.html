@@ -13,15 +13,18 @@ h2,h3{text-align:center;color:#00e5ff}
 .grid,.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .item{background:#202020;border:1px solid #383838;border-radius:9px;padding:14px 8px;text-align:center}
 .value{display:block;font-size:22px;font-weight:bold;margin-top:9px;color:#00e5ff}
-button{border:0;border-radius:8px;padding:14px 5px;color:white;font-weight:bold;font-size:14px;cursor:pointer}
-.blue{background:#0878db}
+button{border:0;border-radius:8px;padding:14px 8px;color:white;font-weight:bold;font-size:15px;cursor:pointer;margin:5px 0}
 .green{background:#079b54}
 .red{background:#c62828}
+.blue{background:#0878db}
 .orange{background:#e58a00}
 .purple{background:#7139c6}
 .gray{background:#41495a}
 label{display:block;margin:14px 0}
-input{width:100%;padding:10px;margin-top:6px;background:#202020;color:white;border:1px solid #555;border-radius:8px}
+input{width:100%;padding:10px;margin-top:6px;background:#202020;color:white;border:1px solid #555;border-radius:8px;font-size:16px}
+table{width:100%;border-collapse:collapse;text-align:center}
+td,th{padding:5px;border-bottom:1px solid #333}
+td input{text-align:center;padding:8px 3px}
 footer{text-align:center;color:#888;font-size:12px;margin-top:20px}
 [hidden]{display:none!important}
 </style>
@@ -47,12 +50,20 @@ footer{text-align:center;color:#888;font-size:12px;margin-top:20px}
 <form id="config">
 <label>هدف الربح الجماعي بالدولار
 <input name="target" type="number" min="1" value="100" required></label>
-<label>عدد مستويات BUY
-<input name="buy" type="number" min="1" value="34" required></label>
-<label>عدد مستويات SELL
-<input name="sell" type="number" min="1" value="34" required></label>
 <label>نسبة تأمين الربح %
 <input name="protect" type="number" min="1" max="100" value="80" required></label>
+<h3>جدول BUY</h3>
+<table>
+<thead><tr><th>المستوى</th><th>العدد</th><th>اللوت</th></tr></thead>
+<tbody id="buyRows"></tbody>
+</table>
+<p>إجمالي BUY: <b id="buyTotal"></b></p>
+<h3>جدول SELL</h3>
+<table>
+<thead><tr><th>المستوى</th><th>العدد</th><th>اللوت</th></tr></thead>
+<tbody id="sellRows"></tbody>
+</table>
+<p>إجمالي SELL: <b id="sellTotal"></b></p>
 <button class="green" type="submit">حفظ الإعدادات</button>
 </form>
 <p id="saved"></p>
@@ -93,21 +104,46 @@ document.getElementById('stats').innerHTML=items.map(
  '<span class="value">'+value+'</span></div>'
 ).join('');
 const form=document.getElementById('config');
+const lots=[0.01,0.03,0.06,0.09,0.12,0.15,0.18,0.20];
+function build(side){
+ const body=document.getElementById(side+'Rows');
+ body.innerHTML=lots.map((lot,i)=>`
+ <tr><td>${i+1}</td>
+ <td><input aria-label="عدد الصفقات" name="${side}Count${i}"
+ type="number" min="0" step="1" value="${i===0?6:4}" required></td>
+ <td><input aria-label="حجم اللوت" name="${side}Lot${i}"
+ type="number" min="0.01" step="0.01" value="${lot.toFixed(2)}" required></td></tr>
+ `).join('');
+}
+function totals(){
+ ['buy','sell'].forEach(side=>{
+ let n=0,l=0;
+ for(let i=0;i<lots.length;i++){
+ const c=Number(form.elements[side+'Count'+i].value);
+ const v=Number(form.elements[side+'Lot'+i].value);
+ n+=c;l+=c*v;
+ }
+ document.getElementById(side+'Total').textContent=
+ n+' صفقة / '+l.toFixed(2)+' لوت';
+ });
+}
+build('buy');build('sell');
 try{
  const data=JSON.parse(localStorage.getItem('rto-settings')||'{}');
  for(const [k,v] of Object.entries(data)){
   if(form.elements.namedItem(k))form.elements.namedItem(k).value=v;
  }
 }catch(e){}
+totals();
+form.addEventListener('input',totals);
 form.addEventListener('submit',e=>{
  e.preventDefault();
+ const msg=document.getElementById('saved');
  try{
   localStorage.setItem('rto-settings',
    JSON.stringify(Object.fromEntries(new FormData(form))));
-  document.getElementById('saved').textContent='تم حفظ الإعدادات على هذا المتصفح.';
- }catch(err){
-  document.getElementById('saved').textContent='تعذر الحفظ في المتصفح.';
- }
+  msg.textContent='تم حفظ الإعدادات على هذا المتصفح.';
+ }catch(err){msg.textContent='تعذر الحفظ في المتصفح.';}
 });
 </script>
 </body>
